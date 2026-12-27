@@ -96,7 +96,7 @@ Os executáveis do FFmpeg não estão incluídos neste repositório.
 
 ## Autor
 
-Waldir Issao Suguimoto
+walsug-Ghub
 
 Projeto desenvolvido em colaboração com o ChatGPT.
 
