@@ -1,0 +1,21 @@
+manual: pico -13.06 dBFS; vídeo, áudio secundário e legenda idênticos por hash
+automatic: pico -1.00 dBFS; vídeo, áudio secundário e legenda idênticos por hash
+compressor: pico -1.00 dBFS; vídeo, áudio secundário e legenda idênticos por hash
+normalize: pico -1.00 dBFS; vídeo, áudio secundário e legenda idênticos por hash
+full: pico -1.00 dBFS; vídeo, áudio secundário e legenda idênticos por hash
+aac: pico -1.29 dBFS; vídeo, áudio secundário e legenda idênticos por hash
+prévia: WAV, início 1 s, duração restante verificada
+áudio alto: ganho solicitado 10 dB, permitido 0.16 dB
+custom stereo=False: -5.3 -> -23.1 LUFS; 384000/384000 amostras; pico -4.79 dBFS; fluxos copiados OK
+custom_normalize stereo=False: -5.3 -> -19.3 LUFS; 384000/384000 amostras; pico -1.00 dBFS; fluxos copiados OK
+manual_limiter stereo=False: -5.3 -> -13.7 LUFS; 384000/384000 amostras; pico -1.00 dBFS; fluxos copiados OK
+ganho em trecho baixo: 12.00 dB (solicitados 12 dB)
+custom_no_lookahead stereo=False: -5.3 -> -23.2 LUFS; 384000/384000 amostras; pico -1.00 dBFS; fluxos copiados OK
+custom stereo=True: -5.3 -> -20.3 LUFS; 384000/384000 amostras; pico -4.40 dBFS; fluxos copiados OK
+prévia personalizada estéreo: duração e canais OK; LUFS -20.2
+custom_normalize stereo=True: -5.3 -> -16.9 LUFS; 384000/384000 amostras; pico -1.00 dBFS; fluxos copiados OK
+manual_limiter stereo=True: -5.3 -> -11.6 LUFS; 384000/384000 amostras; pico -1.00 dBFS; fluxos copiados OK
+custom_no_lookahead stereo=True: -5.3 -> -20.4 LUFS; 384000/384000 amostras; pico -1.00 dBFS; fluxos copiados OK
+Todos os testes FFmpeg executados com sucesso.
+duas faixas tratadas com lookahead e taxas de amostragem distintas: OK
+prévia original 5.1: duração, canais e LUFS OK: -5.3

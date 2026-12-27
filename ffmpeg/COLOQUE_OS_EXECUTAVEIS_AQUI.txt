@@ -1,0 +1,4 @@
+Coloque nesta pasta ffmpeg.exe e ffprobe.exe (preferencialmente compilação estática).
+Alternativamente, use a pasta C:\ffmpeg\bin ou o botão Localizar FFmpeg.
+Página oficial: https://ffmpeg.org/download.html
+Os executáveis de terceiros não são distribuídos neste ZIP.

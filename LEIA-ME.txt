@@ -1,0 +1,197 @@
+VIDEO AUDIO ENHANCER 1.1
+C# Windows Forms | .NET 8 | Windows 10/11 x64 | FFmpeg
+================================================================
+
+1. INSTALAÇÃO — SEM SUBSTITUIR A VERSÃO 1.0
+
+1) Extraia o ZIP de modo que a pasta do projeto seja
+   C:\VideoAudioEnhancer_1.1
+   (não extraia sobre C:\VideoAudioEnhancer).
+   Verifique se GERAR_EXE.bat e VideoAudioEnhancer.sln estão
+   diretamente nessa pasta.
+2) Aproveite o FFmpeg da versão 1.0: copie, pelo Q-Dir ou
+   Explorador de Arquivos, os executáveis:
+   C:\VideoAudioEnhancer\ffmpeg\ffmpeg.exe
+   C:\VideoAudioEnhancer\ffmpeg\ffprobe.exe
+   para:
+   C:\VideoAudioEnhancer_1.1\ffmpeg\
+   Se a compilação do FFmpeg depende de DLLs, copie-as também.
+   Os executáveis não são distribuídos neste ZIP.
+   Alternativamente, use o botão Localizar FFmpeg.
+3) Abra CMD e execute:
+   cd /d C:\VideoAudioEnhancer_1.1
+   dotnet --list-sdks
+   GERAR_EXE.bat
+
+   O script usa dotnet publish para Windows x64, autocontido,
+   com destino Publicacao. A primeira compilação pode exigir
+   acesso ao NuGet. O SDK deve ter suporte ao alvo .NET 8.
+   O SDK usado na v1.0 pode ser aproveitado se suportar o alvo.
+4) Após a publicação bem-sucedida, abra:
+   C:\VideoAudioEnhancer_1.1\Publicacao\VideoAudioEnhancer.exe
+   O título deve mostrar "Video Audio Enhancer 1.1".
+5) Para usar Visual Studio, abra VideoAudioEnhancer.sln.
+   Instale a carga "Desenvolvimento para desktop com .NET"
+   e o SDK/targeting pack .NET 8. Compile com Ctrl+Shift+B
+   e execute com F5. O formulário é criado por código.
+
+2. TESTE RECOMENDADO (SEU EPISÓDIO FBI ORIGINAL)
+
+1) Adicione o vídeo original, não o já melhorado.
+2) Clique em "Usar predefinição Audacity".
+   O modo passa a "Compressor personalizado – Modo Audacity";
+   estéreo é selecionado e o teto passa a -1 dBFS.
+3) Clique em "Configurar compressor…" para conferir:
+   Limite: -20 dBFS
+   Ganho make-up: +4 dB
+   Largura do joelho: 5 dB
+   Proporção: 10:1
+   Lookahead: 1 ms
+   Ataque: 10 ms
+   Lançamento: 150 ms
+   Normalizar pico depois do compressor: desmarcado inicialmente.
+4) Saída FLAC, preservar legendas marcado, medir LUFS marcado.
+   Deixe "Tratar todas as faixas" desmarcado para manter as
+   demais faixas de áudio originais.
+5) Início da prévia: 120 segundos (ou um trecho com diálogos).
+   Clique "Ouvir original (30 s)". Feche a reprodução.
+   Clique "Ouvir modificado (30 s)" e escute no MESMO player,
+   com o mesmo volume, sem normalização automática do player.
+   O registro mostra o LUFS de cada prévia, se marcado.
+   A prévia original preserva seus canais; a modificada utiliza
+   os canais configurados e o filtro do processamento.
+6) Se ainda estiver baixo, abra o compressor e teste marcar
+   "Normalizar pico depois do compressor" para ajustar o pico
+   ao teto após a compressão. Teste também aumentar o make-up
+   de forma gradual. Não há garantia de aumento LUFS pelo
+   compressor: ele atenua sons fortes e altera a dinâmica.
+7) Outra alternativa: modo "Amplificar + limitador (ganho manual)",
+   6 dB e teto -1 dBFS. Compare a prévia; se insuficiente,
+   experimente 9 dB, depois 12 dB, ouvindo os efeitos.
+   Esse modo não usa compressor nem normalização global.
+8) Quando satisfeito, processe o vídeo completo. Compare no MPC-HC
+   com a faixa correta e o mesmo volume. Verifique sincronismo,
+   canais e legendas. Só então teste em lote.
+9) Para testar no seu Denon com surround 5.1, desmarque a
+   conversão estéreo; a configuração mantém os canais originais.
+   Compare de novo, pois os dois layouts não soam necessariamente iguais.
+
+3. TODOS OS MODOS
+
+- Somente amplificar (ganho manual): modo inicial preservado da
+  versão 1.0. Reduz o ganho global se necessário para evitar pico
+  acima do teto. Pode atenuar uma fonte já acima do teto.
+- Amplificar automaticamente: ajusta pelo pico máximo (até +30 dB).
+- Compressor + normalizar: compressor 3:1, limite -20 dBFS,
+  ataque 10 ms, release 150 ms, depois ajusta pico.
+- Normalizar pico: altera o nível pelo pico de amostra máximo.
+- Compressor + normalizar + limitador: modo antigo com proteção
+  extra do limitador após a normalização.
+- Amplificar + limitador (ganho manual): ganho solicitado em dB,
+  seguido de limitador. Os trechos baixos podem aumentar mais
+  mesmo quando existem picos altos.
+- Compressor personalizado – Modo Audacity: parâmetros editáveis,
+  ganho make-up, lookahead e limitador final; opcionalmente,
+  normalização de pico depois da compressão.
+
+4. DIFERENÇAS ENTRE FFMPEG E AUDACITY
+
+A predefinição corresponde aos sete valores solicitados, mas
+não usa o algoritmo interno do Audacity. Usa filtros FFmpeg:
+- threshold e makeup: conversão de dB para relação linear
+  10^(dB/20); knee: aproximação por fator 10^(knee_dB/20).
+- ratio, attack e release são enviados em proporção e ms.
+- lookahead antecipado no detector via asplit, atrim, asetpts,
+  apad e sidechaincompress (arredondado para amostras).
+  O sinal principal não é deslocado. Com 0 ms usa acompressor.
+- O detector usa pico e ligação máxima entre canais. A curva
+  temporal, suavização e ligação de canais do Audacity podem
+  diferir. Não se promete equivalência de forma de onda.
+- O limitador final usa alimiter, com teto em amplitude linear,
+  ataque 5 ms, release 80 ms, ganho automático desligado
+  e compensação de latência. Esse limitador não é necessariamente
+  igual ao lookahead do compressor (que é ajustável).
+- A opção de estéreo usa o downmix padrão do FFmpeg ANTES do
+  tratamento. Pode mudar o nível de diálogos e os picos.
+  Não há conversão manual de coeficientes nem controle LFE.
+- O teto é para picos de amostras, não true peak interamostral.
+  FLAC não acrescenta perdas de codificação, mas o tratamento
+  altera o sinal. AAC é com perdas e pode introduzir picos;
+  foi mantida a folga adicional e a verificação pós-codificação.
+- O compressor com normalização opcional pode alterar a dinâmica
+  mais do que a operação de amplificação pura. Ajuste ouvindo.
+  Não é necessário permitir clipping.
+
+5. MEDIÇÃO DE VOLUME E PRÉVIA
+
+LUFS integrado: analisador FFmpeg ebur128 (EBU R128).
+Para o vídeo completo, com a caixa marcada, mede as faixas
+originais e as correspondentes faixas decodificadas do MKV
+realmente criado, antes de publicá-lo. O relatório informa
+os canais, LUFS de entrada, LUFS de saída e diferença em LU.
+Números menos negativos indicam maior sonoridade integrada.
+O resultado depende da distribuição dos sons, da ponderação
+e dos limiares de medição. Não equivale ao ganho de pico.
+Silêncio, trechos muito curtos ou abaixo do limiar podem
+produzir uma medição indisponível. A conversão 5.1 -> estéreo
+muda a ponderação de canais, por isso a comparação não isola
+o efeito do compressor. Não é um controle de LUFS-alvo.
+É possível desmarcar a medição para acelerar o processamento.
+As duas prévias são WAV PCM de 24 bits, de até 30 segundos,
+abertas no player padrão do Windows. O volume do player,
+downmix da reprodução e AAC final podem alterar o que se ouve.
+As prévias são comparadas pela audição e valores separados no
+registro, e a faixa padrão/primeira é usada em ambas. A prévia
+aplica o filtro desde o começo e recorta a posição escolhida.
+Os WAVs temporários são limpos ao sair, se não estiverem em uso.
+
+6. SAÍDA E PROCESSAMENTO EM LOTE
+
+- O aplicativo escreve um novo MKV. Arquivo original intocado.
+- Imagem: stream copy (sem recodificação); capítulos, metadados,
+  anexos e disposições são copiados quando compatíveis com MKV.
+- Legendas incorporadas: preservadas quando compatíveis; mov_text,
+  text e webvtt são convertidas para SRT. Arquivos SRT externos não
+  são movidos nem renomeados automaticamente.
+- Somente a faixa marcada como padrão (ou primeira) é tratada,
+  a menos que "Tratar todas as faixas de áudio" esteja ativo.
+  Estéreo só é aplicado às faixas tratadas.
+- FLAC até 24 bits; AAC 320/512 kbps conforme canais; faixas acima
+  de 8 canais mantidas como FLAC se não houver downmix.
+- Destino vazio: pasta do original. Mesmo nome: gera sufixo
+  (2), (3), etc. Nenhum arquivo existente é sobrescrito.
+- Múltiplos vídeos: adicione todos, escolha o modo e clique
+  Processar vídeos. A barra acompanha a fila, e o log registra
+  cada erro. Cancelar interrompe o processo e tenta remover o
+  arquivo temporário. Os resultados já concluídos são mantidos.
+- Arquivos com codecs não aceitos pelo MKV podem falhar; o
+  aplicativo informa o erro e preserva a origem.
+
+7. MEMORIZAÇÃO
+
+Preferências salvas automaticamente no encerramento normal,
+ao iniciar prévia/processamento e ao aplicar o compressor:
+%LOCALAPPDATA%\VideoAudioEnhancer\1.1\config.json
+Guarda modo, ganho, teto, codec, compressor, estéreo, LUFS,
+legendas, todas as faixas, posição da prévia, destino e FFmpeg.
+Não guarda fila, vídeos nem conteúdo de áudio. Para restaurar
+o padrão, feche o app e exclua apenas esse config.json.
+O padrão inicial é o modo "Somente amplificar" da versão 1.0;
+a predefinição Audacity é ativada pelo botão específico.
+
+8. VALIDAÇÃO E LIMITAÇÕES
+
+O projeto 1.0 foi recuperado e seus arquivos-fonte atualizados.
+Testes/test_ffmpeg.py cria sinais sintéticos e testa comandos
+de FFmpeg, incluindo hash de vídeo e faixas não tratadas,
+legendas, duração, picos e LUFS. Testes/RESULTADOS.txt mostra
+os resultados obtidos no ambiente Linux.
+O script exige Python 3, FFmpeg e FFprobe no PATH, apenas para
+testes (não são exigidos Python nem Visual Studio para rodar
+o executável autocontido).
+Este pacote contém código-fonte, não um EXE pré-compilado.
+Não houve compilação do C# nem teste da interface Windows no
+ambiente de preparação, que não possui SDK .NET/Windows.
+Portanto, confirme a compilação no seu PC com GERAR_EXE.bat.
+O volume semelhante ao seu Audacity só será validado com o
+vídeo original e o teste de audição no seu computador.
